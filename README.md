@@ -10,6 +10,9 @@ Libraries for managing our Kafka clusters/consumers, as well as Taskbroker.
 - `make build` to build the wheels for the project and package the release
 
 ### Local kafka
+
+`devservices` comes from [getsentry/setup](https://github.com/getsentry/setup)'s global tools. Without getsentry/setup, install it with `uv tool install devservices`.
+
 - `devservices up` to spin up a local kafka node
 - `docker exec kafka-kafka-1 kafka-topics --bootstrap-server localhost:9092 --topic test-topic --create` to create a test topic for the cluster
   - TODO: find a way to auto-create a test topic on the local kafka
