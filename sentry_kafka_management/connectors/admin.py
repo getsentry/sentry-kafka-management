@@ -1,4 +1,4 @@
-from confluent_kafka.admin import AdminClient  # type: ignore[import-untyped]
+from confluent_kafka.admin import AdminClient
 
 from sentry_kafka_management.brokers import ClusterConfig
 from sentry_kafka_management.connectors.kafka_config import build_broker_config

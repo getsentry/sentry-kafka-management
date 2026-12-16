@@ -5,7 +5,7 @@ from concurrent.futures import Future
 from unittest.mock import MagicMock, Mock, patch
 
 import pytest
-from confluent_kafka import (  # type: ignore[import-untyped]
+from confluent_kafka import (
     TIMESTAMP_CREATE_TIME,
     TIMESTAMP_LOG_APPEND_TIME,
     TIMESTAMP_NOT_AVAILABLE,
@@ -14,10 +14,7 @@ from confluent_kafka import (  # type: ignore[import-untyped]
     KafkaException,
     TopicPartition,
 )
-from confluent_kafka.admin import (  # type: ignore[import-untyped]
-    ConsumerGroupListing,
-    ListConsumerGroupsResult,
-)
+from confluent_kafka.admin import ConsumerGroupListing, ListConsumerGroupsResult
 
 from sentry_kafka_management.actions.latency.consumer_latency import (
     ConsumerGroupListingError,
@@ -68,7 +65,7 @@ def _make_group_listing(group_id: str) -> ConsumerGroupListing:
 
 
 def _make_list_groups_result(
-    valid: list[ListConsumerGroupsResult], errors: list[KafkaException] | None = None
+    valid: list[ConsumerGroupListing], errors: list[KafkaException] | None = None
 ) -> Future[ListConsumerGroupsResult]:
     result = ListConsumerGroupsResult()
     result.valid = valid

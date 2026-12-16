@@ -29,13 +29,15 @@ def _stop_after(iterations: int) -> Callable[..., bool]:
     interruptible sleep returns and the process exits cleanly.
     """
 
+    calls = 1
+
     def wait_side_effect(self: threading.Event, _timeout: float | None = None) -> bool:
-        if wait_side_effect.calls >= iterations:  # type: ignore[attr-defined]
+        nonlocal calls
+        if calls >= iterations:
             self.set()
-        wait_side_effect.calls += 1  # type: ignore[attr-defined]
+        calls += 1
         return self.is_set()
 
-    wait_side_effect.calls = 1  # type: ignore[attr-defined]
     return wait_side_effect
 
 

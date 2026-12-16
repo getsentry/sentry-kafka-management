@@ -10,7 +10,7 @@ def get_broker_zone(fqdn: str) -> str:
     """
     try:
         return fqdn.split(":")[0].split(".")[1]
-    except Exception:
+    except IndexError:
         raise ValueError(f"Invalid broker FQDN: {fqdn}") from None
 
 

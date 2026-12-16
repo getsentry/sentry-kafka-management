@@ -19,12 +19,13 @@ tests:
 	pytest -vv tests
 
 typecheck:
+	ty check
 	mypy --strict sentry_kafka_management
 	mypy --strict tests
 
 lint:
 	black --config=pyproject.toml sentry_kafka_management
-	flake8 sentry_kafka_management
+	ruff check
 	isort sentry_kafka_management
 
 build:

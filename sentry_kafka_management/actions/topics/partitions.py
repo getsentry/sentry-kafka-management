@@ -1,12 +1,7 @@
 from typing import Sequence
 
-from confluent_kafka import (  # type: ignore[import-untyped]
-    ElectionType,
-    KafkaError,
-    KafkaException,
-    TopicPartition,
-)
-from confluent_kafka.admin import AdminClient  # type: ignore[import-untyped]
+from confluent_kafka import ElectionType, KafkaError, KafkaException, TopicPartition
+from confluent_kafka.admin import AdminClient
 
 from sentry_kafka_management.actions.conf import KAFKA_TIMEOUT
 from sentry_kafka_management.actions.topics.describe import describe_topic_partitions

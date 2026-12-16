@@ -2,11 +2,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
-from confluent_kafka.admin import (  # type: ignore[import-untyped]
-    AlterConfigOpType,
-    ConfigResource,
-    ConfigSource,
-)
+from confluent_kafka.admin import AlterConfigOpType, ConfigResource, ConfigSource
 
 from sentry_kafka_management.actions.brokers.configs import (
     ConfigChange,

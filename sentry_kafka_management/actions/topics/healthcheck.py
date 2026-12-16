@@ -1,9 +1,7 @@
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import Any, Iterable
 
-from confluent_kafka.admin import (  # type: ignore[import-untyped]
-    AdminClient,
-)
+from confluent_kafka.admin import AdminClient
 
 from sentry_kafka_management.actions.topics.describe import (
     describe_topic_partitions,
@@ -26,8 +24,14 @@ class Partition:
     def __hash__(self) -> int:
         return hash((self.topic, self.id, self.leader, tuple(self.replicas), tuple(self.isr)))
 
-    def to_json(self) -> dict[str, str]:
-        return asdict(self)
+    def to_json(self) -> dict[str, str | list[str]]:
+        return {
+            "topic": self.topic,
+            "id": self.id,
+            "leader": self.leader,
+            "replicas": list(self.replicas),
+            "isr": list(self.isr),
+        }
 
 
 class HealthResponseReason:

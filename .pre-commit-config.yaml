@@ -24,11 +24,6 @@ repos:
       - id: black
         files: ^(sentry_kafka_management|tests)/.+
         args: [--config=./pyproject.toml]
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.1.1
-    hooks:
-      - id: flake8
-        language_version: python3.13
   - repo: https://github.com/pycqa/isort
     rev: 6.0.0
     hooks:
@@ -38,6 +33,17 @@ repos:
         args: [--settings-path=./pyproject.toml]
   - repo: local
     hooks:
+      - id: ruff
+        name: ruff
+        entry: ruff check
+        types: [python]
+        language: system
+      - id: ty
+        name: ty
+        entry: ty check
+        types: [python]
+        pass_filenames: false
+        language: system
       - id: mypy
         name: mypy
         entry: mypy
