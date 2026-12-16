@@ -2,7 +2,8 @@ version = 1
 revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
-    "sys_platform == 'darwin' or sys_platform == 'linux'",
+    "(python_full_version >= '3.13' and sys_platform == 'darwin') or (python_full_version >= '3.13' and sys_platform == 'linux')",
+    "(python_full_version < '3.13' and sys_platform == 'darwin') or (python_full_version < '3.13' and sys_platform == 'linux')",
 ]
 supported-markers = [
     "sys_platform == 'darwin' or sys_platform == 'linux'",
@@ -350,7 +351,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "black" },
-    { name = "devservices" },
+    { name = "devservices", marker = "python_full_version >= '3.13'" },
     { name = "flake8" },
     { name = "isort" },
     { name = "mypy" },
@@ -372,7 +373,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "black", specifier = ">=26.3.1" },
-    { name = "devservices", specifier = ">=1.2.1" },
+    { name = "devservices", marker = "python_full_version >= '3.13'", specifier = ">=1.2.1" },
     { name = "flake8", specifier = ">=7.1.1" },
     { name = "isort", specifier = ">=5.13.0" },
     { name = "mypy", specifier = ">=1.17.1" },

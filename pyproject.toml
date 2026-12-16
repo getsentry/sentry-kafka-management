@@ -24,7 +24,7 @@ dev = [
   "pytest>=8.1.2",
   "sentry_devenv>=1.22.2",
   "mypy>=1.17.1",
-  "devservices>=1.2.1",
+  "devservices>=1.2.1; python_version >= '3.13'",
   "prek>=0.5.10",
   "types-PyYAML",
   "black>=26.3.1",
