@@ -29,8 +29,6 @@ dev = [
   "ruff==0.17.7",
   "ty==1.4.0",
   "types-PyYAML",
-  "black>=26.3.1",
-  "isort>=5.13.0",
 ]
 
 [tool.uv]
@@ -85,13 +83,14 @@ output-format = "concise"
 
 [tool.ruff]
 target-version = "py311"
+line-length = 100
 preview = false
 fix = false
 unsafe-fixes = false
 
 [tool.ruff.lint]
 select = [
-    "F", "B", "BLE001", "PLE", "YTT",
+    "F", "B", "BLE001", "PLE", "YTT", "I001",
     "E722", "E902", "W605",
     "ANN001", "ANN002", "ANN003", "ANN201",
     "ASYNC100", "ASYNC105", "ASYNC2",
@@ -118,12 +117,13 @@ ignore = [
     "PLE0237", "PLE0302",
 ]
 
+[tool.ruff.lint.isort]
+# The repository's devenv/ directory hides the sentry-devenv package of the same name.
+known-third-party = ["devenv"]
+
 [tool.ruff.lint.flake8-annotations]
 suppress-dummy-args = true
 suppress-none-returning = true
-
-[tool.isort]
-profile = "black"
 
 [tool.mypy]
 strict = true
@@ -143,7 +143,3 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 module = "devenv.*"
 ignore_missing_imports = true
-
-[tool.black]
-# File filtering is taken care of in prek.
-line-length = 100

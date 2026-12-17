@@ -18,21 +18,13 @@ repos:
       - id: detect-private-key
       - id: fix-encoding-pragma
         args: ["--remove"]
-  - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 26.3.1
-    hooks:
-      - id: black
-        files: ^(sentry_kafka_management|tests)/.+
-        args: [--config=./pyproject.toml]
-  - repo: https://github.com/pycqa/isort
-    rev: 6.0.0
-    hooks:
-      - id: isort
-        name: isort (python)
-        files: ^(sentry_kafka_management|tests)/.+
-        args: [--settings-path=./pyproject.toml]
   - repo: local
     hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format --check
+        types: [python]
+        language: system
       - id: ruff
         name: ruff
         entry: ruff check

@@ -24,9 +24,9 @@ typecheck:
 	mypy --strict tests
 
 lint:
-	black --config=pyproject.toml sentry_kafka_management
+	ruff check --select I001 --fix
+	ruff format
 	ruff check
-	isort sentry_kafka_management
 
 build:
 	uv build --wheel
