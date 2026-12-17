@@ -51,8 +51,8 @@ def test_consumer_latency_runs_collection_loop_and_emits_metrics(
     temp_config: Path,
 ) -> None:
     metrics_backend = mock_metrics_backend_cls.return_value
-    mock_get_cluster_latency.side_effect = (
-        lambda cluster_name, *_args, **_kwargs: ConsumerLatencyResult(
+    mock_get_cluster_latency.side_effect = lambda cluster_name, *_args, **_kwargs: (
+        ConsumerLatencyResult(
             scans=[
                 TopicConsumerLatency(
                     cluster_name=cluster_name,
