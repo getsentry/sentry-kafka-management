@@ -13,6 +13,7 @@
         },
     },
     "python.testing.pytestEnabled": true,
+    "mypy-type-checker.importStrategy": "fromEnvironment",
     "mypy-type-checker.args": [
         "--strict"
     ],

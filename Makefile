@@ -4,29 +4,28 @@ reset:
 	rm -rf .venv
 
 install-prek-hook:
-	.venv/bin/prek install --prepare-hooks -f
+	uv run --locked prek install --prepare-hooks -f
 
 install-dev:
 	devenv sync
-	uv sync --group dev
+	uv sync --locked --group dev
 	$(MAKE) install-prek-hook
 
 install-ci:
 	which uv || (curl -LsSf https://astral.sh/uv/0.13.7/install.sh | sh)
-	uv sync --group dev
+	uv sync --locked --group dev
 
 tests:
-	pytest -vv tests
+	uv run --locked pytest -vv tests
 
 typecheck:
-	ty check
-	mypy --strict sentry_kafka_management
-	mypy --strict tests
+	uv run --locked ty check
+	uv run --locked mypy .
 
 lint:
-	ruff check --select I001 --fix
-	ruff format
-	ruff check
+	uv run --locked ruff check --select I001 --fix
+	uv run --locked ruff format
+	uv run --locked ruff check
 
 build:
 	uv build --wheel

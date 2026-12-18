@@ -17,6 +17,6 @@ def main(context: dict[str, str]) -> int:
 
     # reporoot/.venv is the default venv location
     print("syncing .venv ...")
-    subprocess.run(("uv", "sync", "--frozen", "--quiet"), check=True)
+    subprocess.run(("uv", "sync", "--locked", "--quiet"), check=True)
 
     return 0
