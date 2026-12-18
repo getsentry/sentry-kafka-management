@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 
 import click
-from confluent_kafka.admin import AdminClient  # type: ignore[import-untyped]
+from confluent_kafka.admin import AdminClient
 
 from sentry_kafka_management.actions.topics.healthcheck import (
     HealthResponse,
@@ -114,16 +114,15 @@ def healthcheck_cluster_topics(
     """
     cluster_config = get_cluster_config(config, cluster)
     client = get_admin_client(cluster_config)
-    cluster_is_healthy = False
-    timeout_occurred = False
     start_time = time.time()
-    while not cluster_is_healthy and not timeout_occurred:
+    while True:
         result = healthcheck_cluster_topics_actions(client)
         timeout_occurred = (time.time() - start_time) >= timeout
         _maybe_log_result(result, timeout_occurred, log_each_iteration)
-        cluster_is_healthy = result.healthy
         if run_elections:
             _maybe_run_election(result, client)
         time.sleep(check_interval)
-    if not cluster_is_healthy:
-        raise HealthcheckTimeoutError(result)
+        if result.healthy:
+            return
+        if timeout_occurred:
+            raise HealthcheckTimeoutError(result)

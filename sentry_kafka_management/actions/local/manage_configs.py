@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Any
 
-from confluent_kafka.admin import AdminClient  # type: ignore[import-untyped]
+from confluent_kafka.admin import AdminClient
 
 from sentry_kafka_management.actions.brokers.configs import (
     ConfigChange,

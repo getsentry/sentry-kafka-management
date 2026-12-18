@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, MutableMapping, Sequence
+from typing import Any, MutableMapping, Sequence, TypedDict
 
-from confluent_kafka.admin import (  # type: ignore[import-untyped]
+from confluent_kafka.admin import (
     AdminClient,
     AlterConfigOpType,
     ConfigEntry,
@@ -13,6 +13,16 @@ from confluent_kafka.admin import (  # type: ignore[import-untyped]
 from sentry_kafka_management.actions.clusters import describe_cluster
 from sentry_kafka_management.actions.conf import ALLOWED_CONFIGS, KAFKA_TIMEOUT
 from sentry_kafka_management.actions.local.filesystem import record_config
+
+
+class BrokerConfig(TypedDict):
+    config: str
+    value: str | None
+    isDefault: bool
+    isReadOnly: bool
+    isSensitive: bool
+    source: str
+    broker: str
 
 
 @dataclass
@@ -50,7 +60,7 @@ class ConfigChange:
 
 def describe_broker_configs(
     admin_client: AdminClient,
-) -> Sequence[Mapping[str, Any]]:
+) -> list[BrokerConfig]:
     """
     Returns configuration for all brokers in a cluster.
 
@@ -63,7 +73,7 @@ def describe_broker_configs(
         for id in admin_client.list_topics().brokers
     ]
 
-    all_configs = []
+    all_configs: list[BrokerConfig] = []
 
     for broker_resource in broker_resources:
         configs = {
@@ -75,7 +85,7 @@ def describe_broker_configs(
             # the confluent library returns the raw int value of the enum instead of a
             # ConfigSource object, so we have to convert it back into a ConfigSource
             source_enum = ConfigSource(v.source) if isinstance(v.source, int) else v.source
-            config_item = {
+            config_item: BrokerConfig = {
                 "config": k,
                 "value": v.value,
                 "isDefault": v.is_default,
@@ -90,10 +100,10 @@ def describe_broker_configs(
 
 
 def _get_config_from_list(
-    config_list: Sequence[Mapping[str, Any]],
+    config_list: Sequence[BrokerConfig],
     config_name: str,
     broker_id: str,
-) -> Mapping[str, Any] | None:
+) -> BrokerConfig | None:
     """
     Helper function for finding a config's status on a specific broker
     from a list of all configs across all brokers.
@@ -153,7 +163,7 @@ def _update_configs(
                         configs_record_dir,
                     )
                 success.append(config_change.to_success())
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - failures go to the error list
                 error.append(config_change.to_error(str(e)))
     return success, error
 
@@ -218,17 +228,8 @@ def apply_configs(
                     ).to_error(validate)
                 )
                 continue
-            if current_config is None:
-                # Config doesn't exist on broker yet, but is in ALLOWED_CONFIGS.
-                # Create a placeholder so we can proceed with setting it.
-                current_config = {
-                    "config": config_name,
-                    "value": None,
-                    "isReadOnly": False,
-                    "isSensitive": is_sensitive,
-                    "broker": broker_id,
-                }
-            if current_config["isReadOnly"]:
+            # A config missing from the broker passed validation through ALLOWED_CONFIGS.
+            if current_config is not None and current_config["isReadOnly"]:
                 validation_errors.append(
                     ConfigChange(
                         broker_id=broker_id,
@@ -244,9 +245,9 @@ def apply_configs(
                 ConfigChange(
                     broker_id=broker_id,
                     config_name=config_name,
-                    is_sensitive=current_config["isSensitive"],
+                    is_sensitive=is_sensitive,
                     op="apply",
-                    from_value=current_config["value"],
+                    from_value=from_value,
                     to_value=new_value,
                 )
             )
@@ -378,7 +379,7 @@ def basic_validation(
     broker_id: str,
     valid_broker_ids: Sequence[str],
     config_name: str,
-    current_config: Mapping[str, Any] | None,
+    current_config: BrokerConfig | None,
 ) -> str | None:
     """
     Performs basic validation of a broker and config.

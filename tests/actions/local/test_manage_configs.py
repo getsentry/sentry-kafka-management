@@ -33,7 +33,7 @@ def test_update_config_state_emergency_priority(
     """Test that emergency configs take priority over server.properties."""
     (temp_record_dir / "num.network.threads").write_text("1000")
 
-    temp_properties_file.write_text("broker.id=1001\n" "num.network.threads=5\n")
+    temp_properties_file.write_text("broker.id=1001\nnum.network.threads=5\n")
 
     mock_get_configs.return_value = [
         broker_id_config(),
@@ -95,7 +95,7 @@ def test_update_config_state_skips_named_configs(
     """Skipped config names are not applied or removed."""
     (temp_record_dir / "num.network.threads").write_text("1000")
 
-    temp_properties_file.write_text("broker.id=1001\n" "num.network.threads=5\n")
+    temp_properties_file.write_text("broker.id=1001\nnum.network.threads=5\n")
 
     mock_get_configs.return_value = [
         broker_id_config(),
@@ -145,9 +145,7 @@ def test_update_config_state_apply_from_properties(
     temp_properties_file: Path,
 ) -> None:
     """Test that configs from server.properties are applied when they differ."""
-    temp_properties_file.write_text(
-        "broker.id=1001\n" "num.io.threads=10\n" "background.threads=20\n"
-    )
+    temp_properties_file.write_text("broker.id=1001\nnum.io.threads=10\nbackground.threads=20\n")
 
     mock_get_configs.return_value = [
         broker_id_config(),
@@ -215,7 +213,7 @@ def test_update_config_state_remove_dynamic_when_static_matches(
     temp_properties_file: Path,
 ) -> None:
     """Test that dynamic configs are removed when static value matches desired."""
-    temp_properties_file.write_text("broker.id=1001\n" "message.max.bytes=50000000\n")
+    temp_properties_file.write_text("broker.id=1001\nmessage.max.bytes=50000000\n")
 
     mock_get_configs.return_value = [
         broker_id_config(),
@@ -278,7 +276,7 @@ def test_update_config_state_keep_emergency_config(
     even if the active value matches the static value."""
     (temp_record_dir / "num.network.threads").write_text("1000")
 
-    temp_properties_file.write_text("broker.id=1001\n" "num.network.threads=1000\n")
+    temp_properties_file.write_text("broker.id=1001\nnum.network.threads=1000\n")
 
     mock_get_configs.return_value = [
         broker_id_config(),
@@ -326,7 +324,7 @@ def test_update_config_state_apply_emergency_config_when_dynamic_differs(
     """Test that emergency configs are applied when dynamic value differs."""
     (temp_record_dir / "num.network.threads").write_text("1000")
 
-    temp_properties_file.write_text("broker.id=1001\n" "num.network.threads=500\n")
+    temp_properties_file.write_text("broker.id=1001\nnum.network.threads=500\n")
 
     mock_get_configs.return_value = [
         broker_id_config(),
@@ -391,9 +389,7 @@ def test_update_config_state_no_op_when_active_matches_desired(
     Test that no changes are made when active value already matches desired value and
     dynamic config is still present in either server.properties or emergency configs.
     """
-    temp_properties_file.write_text(
-        "broker.id=1001\n" "num.io.threads=8\n" "max.connections=1000\n"
-    )
+    temp_properties_file.write_text("broker.id=1001\nnum.io.threads=8\nmax.connections=1000\n")
 
     (temp_record_dir / "background.threads").write_text("20")
 
@@ -489,7 +485,7 @@ def test_update_config_state_sensitive_values(
 ) -> None:
     """Test that sensitive config values are not applied."""
     temp_properties_file.write_text(
-        "broker.id=1001\n" "listener.name.internal.plain.sasl.jaas.config=secret_password\n"
+        "broker.id=1001\nlistener.name.internal.plain.sasl.jaas.config=secret_password\n"
     )
 
     mock_get_configs.return_value = [

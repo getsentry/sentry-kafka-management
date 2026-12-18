@@ -95,7 +95,7 @@ def _str_to_dict(dictstr: str) -> dict[str, str]:
     config_types_pattern = "(?:" + "|".join(ConfigTypes.values()) + ")"
     regex = re.compile(rf"({config_types_pattern}):[^=]+=((?:(?!,\s*{config_types_pattern}:).)*)")
 
-    res = {key: value.strip() for key, value in regex.findall(stripped)}
+    res: dict[str, str] = {key: value.strip() for key, value in regex.findall(stripped)}
     if not all([conf in ConfigTypes.values() for conf in res.keys()]):
         raise ValueError(
             f'Extracted invalid keys from config synonyms in dict "{dictstr}", '
@@ -137,7 +137,7 @@ def _run_kafka_configs_describe(
     ]
     if sasl_credentials_file is not None:
         command.extend(["--command-config", str(sasl_credentials_file)])
-    res = subprocess.run(command, capture_output=True, text=True)
+    res = subprocess.run(command, capture_output=True, text=True, check=False)
     try:
         res.check_returncode()
     except subprocess.CalledProcessError as e:

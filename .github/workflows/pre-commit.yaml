@@ -19,6 +19,4 @@ jobs:
       run: make install-ci
 
     - name: Run prek hooks
-      run: |
-        source .venv/bin/activate
-        .venv/bin/prek run --all-files
+      run: uv run --locked prek run --all-files

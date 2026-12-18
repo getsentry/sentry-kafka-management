@@ -1,7 +1,7 @@
+import subprocess
+
 from devenv import constants
 from devenv.lib import config, uv
-
-import subprocess
 
 
 def main(context: dict[str, str]) -> int:
@@ -17,6 +17,6 @@ def main(context: dict[str, str]) -> int:
 
     # reporoot/.venv is the default venv location
     print("syncing .venv ...")
-    subprocess.run(("uv", "sync", "--frozen", "--quiet"))
+    subprocess.run(("uv", "sync", "--locked", "--quiet"), check=True)
 
     return 0

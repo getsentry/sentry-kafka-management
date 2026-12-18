@@ -144,9 +144,9 @@ def test_replicas_always_within_same_slice(
 
     for placement in result:
         for assignment in placement.partitions:
-            assert any(
-                set(assignment).issubset(slice_set) for slice_set in slice_sets
-            ), f"Replicas {assignment} not contained in any slice"
+            assert any(set(assignment).issubset(slice_set) for slice_set in slice_sets), (
+                f"Replicas {assignment} not contained in any slice"
+            )
 
 
 @pytest.mark.parametrize("num_slices, topic_partitions", PLACEMENT_SCENARIOS)

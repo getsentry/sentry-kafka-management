@@ -26,7 +26,7 @@ def test_remove_recorded_config_command() -> None:
                 "sentry_kafka_management.scripts.local.filesystem.get_admin_client"
             ) as mock_get_client,
             patch(
-                "sentry_kafka_management.scripts.local.filesystem.remove_dynamic_configs_action"  # noqa: E501
+                "sentry_kafka_management.scripts.local.filesystem.remove_dynamic_configs_action"
             ) as mock_action,
             patch("sentry_kafka_management.scripts.local.filesystem.read_record_dir") as mock_read,
             patch("sentry_kafka_management.scripts.local.filesystem.cleanup_config_record"),

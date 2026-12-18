@@ -1,17 +1,7 @@
 from typing import Any, Mapping, Sequence
 
-from confluent_kafka import (  # type: ignore[import-untyped]
-    KafkaError,
-    KafkaException,
-    TopicCollection,
-    TopicPartition,
-)
-from confluent_kafka.admin import (  # type: ignore[import-untyped]
-    AdminClient,
-    ConfigResource,
-    ConfigSource,
-    OffsetSpec,
-)
+from confluent_kafka import KafkaError, KafkaException, TopicCollection, TopicPartition
+from confluent_kafka.admin import AdminClient, ConfigResource, ConfigSource, OffsetSpec
 
 from sentry_kafka_management.actions.conf import KAFKA_TIMEOUT
 

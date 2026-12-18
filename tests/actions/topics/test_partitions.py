@@ -1,12 +1,7 @@
 from unittest.mock import Mock, patch
 
 import pytest
-from confluent_kafka import (  # type: ignore[import-untyped]
-    ElectionType,
-    KafkaError,
-    KafkaException,
-    TopicPartition,
-)
+from confluent_kafka import ElectionType, KafkaError, KafkaException, TopicPartition
 
 from sentry_kafka_management.actions.topics.partitions import elect_partition_leaders
 

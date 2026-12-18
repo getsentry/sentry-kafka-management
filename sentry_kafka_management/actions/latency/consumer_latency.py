@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from typing import Mapping
 
-from confluent_kafka import (  # type: ignore[import-untyped]
+from confluent_kafka import (
     TIMESTAMP_NOT_AVAILABLE,
     Consumer,
     ConsumerGroupTopicPartitions,
@@ -15,10 +15,7 @@ from confluent_kafka import (  # type: ignore[import-untyped]
     KafkaException,
     TopicPartition,
 )
-from confluent_kafka.admin import (  # type: ignore[import-untyped]
-    AdminClient,
-    ConsumerGroupListing,
-)
+from confluent_kafka.admin import AdminClient, ConsumerGroupListing
 
 from sentry_kafka_management.actions.latency.metrics import (
     MetricsBackend,
@@ -95,7 +92,11 @@ def list_consumer_group_ids(admin: AdminClient) -> list[str]:
     result = admin.list_consumer_groups().result()
 
     errors: list[KafkaException] = result.errors
-    valid: list[ConsumerGroupListing] = result.valid
+    valid: list[ConsumerGroupListing] = []
+    for listing in result.valid:
+        if not isinstance(listing, ConsumerGroupListing):
+            raise TypeError(f"Expected ConsumerGroupListing, got {type(listing).__name__}")
+        valid.append(listing)
 
     group_ids: list[str] = [listing.group_id for listing in valid]
 
@@ -118,19 +119,23 @@ def get_committed_offsets(
             partitions = [ConsumerGroupTopicPartitions(group_id)]
             offsets = admin.list_consumer_group_offsets(partitions)
             futures[group_id] = offsets[group_id]
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - each group's failure is returned in its result
             results[group_id] = e
 
     for group_id, future in futures.items():
         try:
-            cgtp: ConsumerGroupTopicPartitions = future.result()
+            cgtp = future.result()
+            if not isinstance(cgtp, ConsumerGroupTopicPartitions):
+                raise TypeError(f"Expected ConsumerGroupTopicPartitions, got {type(cgtp).__name__}")
+            if cgtp.topic_partitions is None:
+                raise ValueError(f"No topic partitions returned for consumer group {group_id}")
             committed: list[TopicPartition] = []
             for partition in cgtp.topic_partitions:
                 if partition.error is not None:
                     raise KafkaException(partition.error)
                 committed.append(partition)
             results[group_id] = committed
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - each group's failure is returned in its result
             results[group_id] = e
     return results
 
@@ -264,7 +269,7 @@ def get_consumer_group_latency(
     finally:
         try:
             consumer.close()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - close failures are returned with the scan errors
             errors.append(e)
 
     return ConsumerLatencyResult(scans=scans, errors=errors)
@@ -343,13 +348,13 @@ def get_cluster_latency(
                         group_result = future.result()
                         scans.extend(group_result.scans)
                         errors.extend(group_result.errors)
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - returned in errors
                         errors.append(e)
             finally:
                 if stop_event is not None and stop_event.is_set():
                     for future in futures:
                         future.cancel()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - cluster failures are returned in the result
         errors.append(e)
 
     logger.info(f"Time taken to scan cluster {cluster_name}: {time.monotonic() - t0:.3f}s")
@@ -393,7 +398,7 @@ def record_consumer_group_latency(
             result = get_cluster_latency(
                 cluster_name, cluster_config, topics, timeout, max_workers, stop_event
             )
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - each cluster's failure is returned in the result
             errors.append(e)
             continue
 

@@ -1,13 +1,21 @@
-from typing import Any, cast
+from typing import TypedDict
 
-from confluent_kafka.admin import AdminClient  # type: ignore[import-untyped]
+from confluent_kafka.admin import AdminClient
 
 from sentry_kafka_management.actions.conf import KAFKA_TIMEOUT
 
 
+class ClusterBroker(TypedDict):
+    id: str
+    host: str
+    port: int
+    rack: str | None
+    isController: bool
+
+
 def describe_cluster(
     admin_client: AdminClient,
-) -> list[dict[str, Any]]:
+) -> list[ClusterBroker]:
     """
     Returns configuration of a cluster.
     """
@@ -30,5 +38,5 @@ def get_cluster_controller(admin_client: AdminClient) -> str:
     cluster_data = describe_cluster(admin_client)
     for broker in cluster_data:
         if broker["isController"]:
-            return cast(str, broker["id"])
+            return broker["id"]
     raise RuntimeError("No controller found for the cluster.")

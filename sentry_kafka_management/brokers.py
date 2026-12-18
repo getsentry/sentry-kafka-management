@@ -1,4 +1,4 @@
-from abc import ABC
+from abc import ABC, abstractmethod
 from pathlib import Path
 from typing import Any, Mapping, Sequence, TypedDict
 
@@ -52,6 +52,7 @@ class KafkaConfig(ABC):
     Hopefully one day we will be able to consolidate on one
     """
 
+    @abstractmethod
     def get_clusters(self) -> Mapping[str, ClusterConfig]:
         """
         Returns the clsuters configuration. Specifically this
@@ -59,6 +60,7 @@ class KafkaConfig(ABC):
         """
         raise NotImplementedError
 
+    @abstractmethod
     def get_topics_config(
         self,
         cluster_name: str,
@@ -78,7 +80,7 @@ class YamlKafkaConfig(KafkaConfig):
 
     def __init__(self, conf_path: Path):
         conf: Sequence[Mapping[str, Any]] = yaml.safe_load(conf_path.read_text())
-        self.__clusters = {
+        self.__clusters: dict[str, ClusterConfig] = {
             cluster["name"]: ClusterConfig(
                 brokers=cluster["brokers"],
                 security_protocol=cluster.get("security_protocol"),
@@ -90,7 +92,7 @@ class YamlKafkaConfig(KafkaConfig):
             for cluster in conf
         }
 
-        self.__topics = {
+        self.__topics: dict[str, dict[str, TopicConfig]] = {
             cluster["name"]: {
                 topic["name"]: TopicConfig(
                     partitions=topic["partitions"],

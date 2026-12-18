@@ -18,31 +18,29 @@ repos:
       - id: detect-private-key
       - id: fix-encoding-pragma
         args: ["--remove"]
-  - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 26.3.1
-    hooks:
-      - id: black
-        files: ^(sentry_kafka_management|tests)/.+
-        args: [--config=./pyproject.toml]
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.1.1
-    hooks:
-      - id: flake8
-        language_version: python3.13
-  - repo: https://github.com/pycqa/isort
-    rev: 6.0.0
-    hooks:
-      - id: isort
-        name: isort (python)
-        files: ^(sentry_kafka_management|tests)/.+
-        args: [--settings-path=./pyproject.toml]
   - repo: local
     hooks:
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --locked ruff format --check
+        types: [python]
+        language: system
+      - id: ruff
+        name: ruff
+        entry: uv run --locked ruff check
+        types: [python]
+        language: system
+      - id: ty
+        name: ty
+        entry: uv run --locked ty check
+        types: [python]
+        pass_filenames: false
+        language: system
       - id: mypy
         name: mypy
-        entry: mypy
-        files: ^(sentry_kafka_management|tests)/.*\.py$
+        entry: uv run --locked mypy .
         types: [python]
+        pass_filenames: false
         language: system
 
 default_language_version:

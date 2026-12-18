@@ -2,16 +2,8 @@ from typing import Any
 from unittest.mock import Mock
 
 import pytest
-from confluent_kafka import (  # type: ignore[import-untyped]
-    KafkaError,
-    KafkaException,
-    TopicPartition,
-)
-from confluent_kafka.admin import (  # type: ignore[import-untyped]
-    ConfigResource,
-    ConfigSource,
-    OffsetSpec,
-)
+from confluent_kafka import KafkaError, KafkaException, TopicPartition
+from confluent_kafka.admin import ConfigResource, ConfigSource, OffsetSpec
 
 from sentry_kafka_management.actions.topics.describe import (
     describe_topic_configs,

@@ -184,7 +184,7 @@ def test_parse_line(line: str, expected: Config, negative_test: bool) -> None:
 
 def test_parse_output() -> None:
     input = [
-        "metrics.sample.window.ms=30000 sensitive=false synonyms={DEFAULT_CONFIG:metrics.sample.window.ms=30000}",  # noqa: E501
+        "metrics.sample.window.ms=30000 sensitive=false synonyms={DEFAULT_CONFIG:metrics.sample.window.ms=30000}",
         "min.insync.replicas=1 sensitive=false synonyms={DEFAULT_CONFIG:min.insync.replicas=1}",
     ]
     expected = [
@@ -213,7 +213,7 @@ def test_parse_output() -> None:
 @patch(
     "sentry_kafka_management.actions.local.kafka_cli._run_kafka_configs_describe",
     return_value=[
-        "metrics.sample.window.ms=30000 sensitive=false synonyms={DEFAULT_CONFIG:metrics.sample.window.ms=30000}",  # noqa: E501
+        "metrics.sample.window.ms=30000 sensitive=false synonyms={DEFAULT_CONFIG:metrics.sample.window.ms=30000}",
         "min.insync.replicas=1 sensitive=false synonyms={DEFAULT_CONFIG:min.insync.replicas=1}",
     ],
 )
